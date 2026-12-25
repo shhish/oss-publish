@@ -2,10 +2,7 @@
 
 # oss-publish
 
-**Develop in private, publish in public, and keep your personal details out of it.**
-
-You work on a Gitea at home, with your real paths, IPs and half-finished branches.<br/>
-oss-publish checks what is about to go public and pushes it to GitHub only if it's clean.
+**Looks for anything personal before a private repo goes on GitHub.**
 
 [![MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-one_file,_no_packages-3776AB?style=flat-square&logo=python&logoColor=white)
@@ -16,7 +13,9 @@ oss-publish checks what is about to go public and pushes it to GitHub only if it
 
 </div>
 
----
+I work on my projects on a private Gitea at home, and some of them are open source. I wanted to keep working there without my name, my home network or my keys ending up on GitHub.
+
+So everything goes through this first. If it finds something, nothing is published.
 
 <p align="center">
   <picture>
@@ -28,15 +27,15 @@ oss-publish checks what is about to go public and pushes it to GitHub only if it
 
 ## What it catches
 
-| Leak | Where it looks |
+| What | Where it looks |
 | --- | --- |
 | Your name, home folder, LAN addresses, host names, team IDs | File contents, file names, commit messages and tag notes |
 | Your private email, or a co-author's | Author, committer, tagger and `Co-Authored-By` lines |
 | API keys and tokens | [gitleaks](https://github.com/gitleaks/gitleaks), over the files and the new commits |
 | Folders that should never leave | Paths listed in `.oss-export-exclude` are removed before the snapshot is made |
-| Commit subjects nobody can read | [Conventional Commits](https://www.conventionalcommits.org), checked by a hook or in CI |
+| Unclear commit messages | [Conventional Commits](https://www.conventionalcommits.org), checked by a hook or in CI |
 
-You write the list of personal terms, as regular expressions. It stays in `~/.config/oss-publish/`, never in a repo.
+You write the list of what counts as personal. It stays on your computer, in `~/.config/oss-publish/`.
 
 > [!WARNING]
 > Pictures and other binary files aren't read. Check screenshots and EXIF data yourself.
@@ -50,7 +49,7 @@ You write the list of personal terms, as regular expressions. It stays in `~/.co
   </picture>
 </p>
 
-- **The rules live on the runner.** The check is part of `publish`, and where a repo goes comes from the runner's own config, so a mistake in a workflow file can't loosen one or change the other.
+- **The rules are on the runner.** The check is part of publishing, and the runner decides which GitHub repo it goes to. A mistake in a workflow file doesn't change either.
 - **One key per repo.** Each GitHub deploy key can write to one repo only.
 - **Publishing never force-pushes.** If GitHub's `main` has moved ahead, it stops and asks you to merge that in first.
 
@@ -59,15 +58,15 @@ You write the list of personal terms, as regular expressions. It stays in `~/.co
 | | Mirror | Snapshot |
 | --- | --- | --- |
 | **GitHub gets** | Your real `main` history | One new commit per release |
-| **Good for** | A repo that was clean from the start | Years of private history, or many agents committing |
+| **Use it when** | The repo was clean from the start | The history has private things in it |
 | **Publishes on** | Each push to `main`, and `v*` tags | `v*` tags |
 | **Every commit must be clean** | Yes | Only the files being published |
 
-A snapshot commit is written for readers: the headline and notes from your tag, then the list of changes since the last one.
+A snapshot commit gets the notes from your tag and a list of what changed since the last one.
 
 ## Quick start
 
-The checks work in any git repo, with no Gitea and no setup in the repo:
+You can run the checks on any git repo, without Gitea:
 
 ```sh
 git clone https://github.com/shhish/oss-publish && cd oss-publish
@@ -111,7 +110,7 @@ python3 -m unittest discover -s tests
 The tests publish between local repos with a made-up list of terms, so they need gitleaks but no network and no personal data.
 </details>
 
-## Used by
+## What I use it for
 
 [Switchboard](https://github.com/shhish/switchboard) and [Orb](https://github.com/shhish/orb) (snapshots), and [HomeRelay](https://github.com/shhish/HomeRelay) (mirror).
 
