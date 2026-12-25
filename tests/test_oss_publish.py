@@ -107,6 +107,16 @@ class MirrorTests(Harness):
         self.assertNotEqual(self.publish("refs/heads/main", sha).returncode, 0)
         self.assertEqual(self.public(), "")
 
+    def test_personal_term_inside_a_compiled_file_blocks(self):
+        built = os.path.join(self.repo, "build.o")
+        with open(built, "wb") as f:
+            f.write(b"\xcf\xfa\0\0" + b"/home/secretname/app.c" + b"\0\0")
+        sha = self.commit({"README.md": "hello\n"})
+        p = self.publish("refs/heads/main", sha)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("build.o (inside the file)", p.stderr)
+        self.assertEqual(self.public(), "")
+
     def test_secret_blocks(self):
         token = (
             "ghp_" + "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0eF3hJ6"

@@ -38,7 +38,7 @@ So everything goes through this first. If it finds something, nothing is publish
 You write the list of what counts as personal. It stays on your computer, in `~/.config/oss-publish/`.
 
 > [!WARNING]
-> Pictures and other binary files aren't read. Check screenshots and EXIF data yourself.
+> It can't see what's in a picture. Look through your screenshots yourself.
 
 ## How it works
 

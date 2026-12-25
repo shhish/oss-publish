@@ -160,6 +160,21 @@ def is_binary(data):
     return b"\0" in data[:8192]
 
 
+def scan_file(report, rules, rel, data):
+    """Text line by line; in a binary, the readable runs inside it. Compiled files
+    carry the paths they were built from, home folder included."""
+    if not is_binary(data):
+        scan_text(report, rules, rel, data.decode("utf-8", errors="replace"))
+        return
+    found = set()
+    for run in re.findall(rb"[\x20-\x7e]{6,}", data):
+        for name, rx in rules:
+            m = rx.search(run.decode("ascii"))
+            if m and name not in found:
+                found.add(name)
+                report.add(rel + " (inside the file)", name, m.group(0))
+
+
 def gitleaks(args, report, label):
     try:
         with tempfile.NamedTemporaryFile(suffix=".json") as out:
@@ -242,8 +257,7 @@ def check_worktree():
             if ignored(rel, ign):
                 continue
             scan_text(report, rules, rel + " (path)", rel)
-            if not is_binary(data):
-                scan_text(report, rules, rel, data.decode("utf-8", errors="replace"))
+            scan_file(report, rules, rel, data)
         gitleaks(["dir", tmp], report, "worktree")
     return report.emit(f"working tree at {top} (as exported)")
 
@@ -273,8 +287,7 @@ def check_tree(rev="HEAD"):
             if ignored(rel, globs):
                 continue
             scan_text(report, rules, rel + " (path)", rel)
-            if not is_binary(data):
-                scan_text(report, rules, rel, data.decode("utf-8", errors="replace"))
+            scan_file(report, rules, rel, data)
         gitleaks(["dir", tmp], report, "tree")
     return report.emit(f"tree at {rev}")
 
