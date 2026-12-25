@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Replace /HOME with your home folder. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.oss-publish-runner</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/opt/gitea-runner/bin/gitea-runner</string>
+    <string>daemon</string>
+    <string>--config</string>
+    <string>/HOME/.config/oss-publish/runner/config.yaml</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/HOME/.config/oss-publish/runner</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <key>StandardOutPath</key>
+  <string>/HOME/Library/Logs/oss-publish-runner.log</string>
+  <key>StandardErrorPath</key>
+  <string>/HOME/Library/Logs/oss-publish-runner.log</string>
+</dict>
+</plist>

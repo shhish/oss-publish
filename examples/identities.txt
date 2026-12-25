@@ -1,0 +1,2 @@
+# Emails that may appear as author, committer or co-author in public history.
+12345+your-github-name@users.noreply.github.com

@@ -1,0 +1,16 @@
+{
+  "you/my-app": {
+    "github": "your-github-name/my-app",
+    "key": "keys/my-app"
+  },
+  "you/my-server": {
+    "github": "your-github-name/my-server",
+    "key": "keys/my-server",
+    "mode": "snapshot",
+    "source": "refs/heads/main",
+    "identity": {
+      "name": "your-github-name",
+      "email": "12345+your-github-name@users.noreply.github.com"
+    }
+  }
+}
